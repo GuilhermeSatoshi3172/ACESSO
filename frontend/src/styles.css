@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "flowbite-react/plugin/tailwindcss";
+@import "../css/auth.css";
+@source "../.flowbite-react/class-list.json";
+
+.input-wrap > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.input-wrap input:focus {
+  box-shadow: none;
+}
+
+.auth-label {
+  margin: 0;
+  color: #38413b;
+  font-size: 12px;
+  font-weight: 700;
+}

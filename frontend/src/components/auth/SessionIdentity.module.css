@@ -1,0 +1,95 @@
+.identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  color: #303b34;
+}
+
+.details {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 14rem;
+  color: #303b34;
+  font-size: 0.84rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile {
+  color: #6d7971;
+  font-size: 0.72rem;
+}
+
+.active {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.48rem;
+  border-radius: 999px;
+  background: #edf7ef;
+  color: #28643a;
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.indicator {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: #39864e;
+}
+
+.logout {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #e4e7e2;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #59655d;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.logout:hover {
+  border-color: #efc5b6;
+  background: #fff7f4;
+  color: #c2410c;
+}
+
+@media (max-width: 540px) {
+  .identity {
+    gap: 0.4rem;
+  }
+
+  .name {
+    max-width: 8rem;
+    font-size: 0.76rem;
+  }
+
+  .profile {
+    font-size: 0.66rem;
+  }
+
+  .active {
+    gap: 0.22rem;
+    padding: 0.25rem 0.35rem;
+    font-size: 0.62rem;
+  }
+
+  .logout {
+    min-height: 2rem;
+    padding: 0.32rem 0.5rem;
+    font-size: 0.72rem;
+  }
+}

@@ -134,7 +134,7 @@ async function registerAccount(form) {
     passwordHash,
   });
   localStorage.setItem(storageKey, JSON.stringify(accounts));
-  window.location.assign(isShop ? "admin.html" : "index.html");
+  window.location.assign(isShop ? "painelLojista.html" : "index.html");
 }
 
 async function loginAccount(form) {
@@ -157,7 +157,7 @@ async function loginAccount(form) {
     return;
   }
 
-  window.location.assign(isShop ? "admin.html" : "index.html");
+  window.location.assign(isShop ? "painelLojista.html" : "index.html");
 }
 
 document.querySelectorAll("[data-auth-submit]").forEach((button) => {

@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    { "source": "/login", "destination": "/" },
+    { "source": "/cadastro", "destination": "/" },
+    { "source": "/loja-login", "destination": "/" },
+    { "source": "/loja-cadastro", "destination": "/" },
+    { "source": "/lojas", "destination": "/" },
+    { "source": "/lojas/:lojaId", "destination": "/" },
+    { "source": "/carrinho", "destination": "/" },
+    { "source": "/checkout", "destination": "/" },
+    { "source": "/lojista", "destination": "/" },
+    { "source": "/admin/login", "destination": "/" },
+    { "source": "/admin", "destination": "/" }
+  ]
+}

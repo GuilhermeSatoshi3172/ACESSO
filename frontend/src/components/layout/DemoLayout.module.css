@@ -1,0 +1,39 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #f7f8f6;
+  color: #26332c;
+}
+
+.content {
+  width: min(100%, 76rem);
+  margin: 0 auto;
+}
+
+.sessionBar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #e4e7e2;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.header {
+  margin: 1.5rem 0;
+}
+
+.header h1 {
+  margin: 0;
+  color: #26332c;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.header p {
+  margin: 0.5rem 0 0;
+  color: #5d6861;
+  line-height: 1.5;
+}
