@@ -22,8 +22,7 @@ export default function AdminConfirmDeleteModal({
       <ModalBody>
         <p className={styles.modalDescription}>{confirmation.message}</p>
         <p className={styles.confirmationNote}>
-          A exclusão altera somente os dados demonstrativos em memória nesta
-          tela. Nada é enviado ao backend ou gravado no banco.
+          Esta ação será aplicada aos dados reais da plataforma.
         </p>
       </ModalBody>
       <ModalFooter>
@@ -32,7 +31,7 @@ export default function AdminConfirmDeleteModal({
           type="button"
           onClick={onConfirm}
         >
-          Confirmar exclusão demonstrativa
+          Confirmar exclusão
         </Button>
         <Button
           className={styles.cancelButton}

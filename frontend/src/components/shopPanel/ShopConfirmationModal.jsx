@@ -21,10 +21,6 @@ export default function ShopConfirmationModal({
       <ModalHeader>{confirmation.title}</ModalHeader>
       <ModalBody>
         <p className={styles.modalDescription}>{confirmation.message}</p>
-        <p className={styles.confirmationNote}>
-          A ação é somente demonstrativa. Nenhum dado será gravado no banco ou
-          enviado à API.
-        </p>
       </ModalBody>
       <ModalFooter>
         <Button

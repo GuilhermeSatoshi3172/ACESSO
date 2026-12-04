@@ -1,7 +1,8 @@
 import { Button } from "flowbite-react";
 import { formatCurrency } from "../../utils/money.js";
-import { getDemoShopOrderTotal, shopOrderStatuses } from "../../data/demoShopPanel.js";
 import styles from "../../styles/ShopPanel.module.css";
+
+const shopOrderStatuses = ["Pendente", "Em Separação", "Entregue"];
 
 function getStatusClass(status) {
   if (status === "Pendente") return styles.statusPending;
@@ -27,8 +28,7 @@ export default function ShopOrdersTab({
         <div>
           <h2>Pedidos recebidos</h2>
           <p>
-            Consulte os pedidos fictícios e simule a atualização de seus
-            status.
+            Pedidos recebidos e atualizados no backend.
           </p>
         </div>
         <span className={styles.identifier}>
@@ -37,8 +37,8 @@ export default function ShopOrdersTab({
       </div>
       {orders.length === 0 ? (
         <div className={styles.emptyState}>
-          <strong>Nenhum pedido demonstrativo</strong>
-          Os novos pedidos da loja apareceriam nesta seção.
+          <strong>Nenhum pedido recebido</strong>
+          Quando houver pedidos, eles serão listados nesta seção.
         </div>
       ) : (
         <div className={styles.orderGrid}>
@@ -58,18 +58,18 @@ export default function ShopOrdersTab({
                 <h3>{order.customer}</h3>
                 <span className={styles.orderDate}>{order.date}</span>
                 <p className={styles.orderItems}>
-                  {order.items
+                  {(order.items || [])
                     .map((item) => `${item.name} (x${item.quantity})`)
                     .join(", ")}
                 </p>
                 <div className={styles.orderTotal}>
                   <span>Valor total</span>
-                  <strong>{formatCurrency(getDemoShopOrderTotal(order))}</strong>
+                  <strong>{formatCurrency(order.total)}</strong>
                 </div>
                 <div className={styles.orderControls}>
                   <div className={styles.statusField}>
                     <label htmlFor={`status-${order.id}`}>
-                      Atualizar status demonstrativo
+                      Atualizar status
                     </label>
                     <select
                       className={styles.statusSelect}

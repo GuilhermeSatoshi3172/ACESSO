@@ -1,4 +1,9 @@
-const apiBaseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+import { getAccessToken } from "./authSession.js";
+
+const configuredApiBaseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+const apiBaseUrl =
+  configuredApiBaseUrl ||
+  (import.meta.env.DEV ? "http://127.0.0.1:5000" : "");
 
 export async function request(path, options = {}) {
   if (!apiBaseUrl) {
@@ -10,8 +15,15 @@ export async function request(path, options = {}) {
   }
 
   const headers = new Headers(options.headers);
+  const accessToken = getAccessToken();
+  if (accessToken && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
   if (!headers.has("Accept")) {
     headers.set("Accept", "application/json");
+  }
+  if (typeof options.body === "string" && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
 
   const response = await fetch(`${apiBaseUrl}${path}`, {
@@ -25,7 +37,9 @@ export async function request(path, options = {}) {
 
   if (!response.ok) {
     const message =
-      typeof body === "string" ? body : body?.message || body?.detail;
+      typeof body === "string"
+        ? body
+        : body?.message || body?.error || body?.detail;
     throw new Error(message || `A API respondeu com status ${response.status}.`);
   }
 

@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { getStoreProducts } from "../../data/demoStores.js";
 import styles from "../../styles/Stores.module.css";
 
 function StoreIcon() {
@@ -21,23 +20,19 @@ function StoreIcon() {
 }
 
 export default function StoreCard({ store }) {
-  const productCount = getStoreProducts(store).length;
-
   return (
     <article className={styles.storeCard}>
       <div className={styles.storeCardTop}>
         <span className={styles.storeIcon}>
           <StoreIcon />
         </span>
-        <span className={styles.demoBadge}>Demonstração</span>
       </div>
       <h2>{store.name}</h2>
-      <p className={styles.specialty}>{store.specialty}</p>
-      <p className={styles.storeDescription}>{store.description}</p>
+      <p className={styles.storeDescription}>{store.location || "Endereço não informado"}</p>
       <div className={styles.storeMeta}>
         <span>{store.location}</span>
         <span>
-          {productCount} {productCount === 1 ? "produto" : "produtos"}
+          {store.productCount} {store.productCount === 1 ? "produto" : "produtos"}
         </span>
       </div>
       <Link className={styles.storeAction} to={`/lojas/${store.id}`}>

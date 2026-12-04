@@ -26,7 +26,7 @@ export default function ProductArtwork({ product }) {
             textAnchor="middle"
             transform="rotate(-5 88 70)"
           >
-            VOTORAN
+            CIMENTO
           </text>
           <text
             x="90"
@@ -36,7 +36,7 @@ export default function ProductArtwork({ product }) {
             textAnchor="middle"
             transform="rotate(-5 90 83)"
           >
-            CIMENTO TODAS AS OBRAS
+            CP II-F-32
           </text>
           <text
             x="94"
@@ -86,7 +86,7 @@ export default function ProductArtwork({ product }) {
             fontWeight="800"
             textAnchor="middle"
           >
-            Suvinil
+            TINTA
           </text>
           <path d="m81 96 19-5 16 4-17 20-21-7z" fill="#8051a2" />
           <path d="M64 59v-9m54 9v-9" stroke="#68716c" strokeWidth="3" />

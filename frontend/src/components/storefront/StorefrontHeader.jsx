@@ -1,45 +1,23 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import SessionIdentity from "../auth/SessionIdentity.jsx";
-import {
-  getDemoAccountSession,
-  logoutDemoAccount,
-} from "../../services/demoAuth.js";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 import SearchBar from "./SearchBar.jsx";
 import styles from "../../styles/Storefront.module.css";
 
 export default function StorefrontHeader({
   searchValue,
   onSearchChange,
-  onToast,
   cartCount,
 }) {
-  const navigate = useNavigate();
-  const [session, setSession] = useState(() => getDemoAccountSession(false));
-
-  function handleLogout() {
-    logoutDemoAccount(false);
-    setSession(null);
-    navigate("/", { replace: true });
-  }
-
+  const { user, logout } = useAuth();
   return (
     <>
       <div className={styles.topline}>
         <div className={`${styles.wrap} ${styles.toplineInner}`}>
           <span>Seu parceiro do começo ao acabamento</span>
-          <nav className={styles.topLinks} aria-label="Links de atendimento">
-            <a href="#promos">Ofertas</a>
-            <a href="#ajuda">Ajuda e atendimento</a>
-            <a
-              href="#entrega"
-              onClick={(event) => {
-                event.preventDefault();
-                onToast("O acompanhamento de pedidos será conectado em uma etapa futura.");
-              }}
-            >
-              Acompanhe seu pedido
-            </a>
+          <nav className={styles.topLinks} aria-label="Navegação do catálogo">
+            <a href="#produtos">Produtos</a>
+            <Link to="/lojas">Lojas</Link>
           </nav>
         </div>
       </div>
@@ -77,10 +55,10 @@ export default function StorefrontHeader({
               </svg>
               <span>
                 <small>Entregar em</small>
-                <strong>Vila Mariana • 04101-000</strong>
+                <strong>Selecione uma loja</strong>
               </span>
             </div>
-            <span className={styles.actionIcon} aria-label="Favoritos — demonstração">
+            <span className={styles.actionIcon} aria-label="Favoritos indisponíveis">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -94,7 +72,7 @@ export default function StorefrontHeader({
             <Link
               className={styles.actionIcon}
               to="/carrinho"
-              aria-label={`Carrinho demonstrativo, ${cartCount} ${
+              aria-label={`Carrinho, ${cartCount} ${
                 cartCount === 1 ? "item" : "itens"
               }`}
             >
@@ -116,12 +94,16 @@ export default function StorefrontHeader({
             <Link className={styles.storesLink} to="/lojas">
               Lojas
             </Link>
-            {session ? (
-              <SessionIdentity session={session} onLogout={handleLogout} />
+            {user ? (
+              <SessionIdentity
+                session={{
+                  name: user.nome,
+                  profile: user.id_tipo === 1 ? "Cliente" : user.id_tipo === 2 ? "Lojista" : "Administrador",
+                }}
+                onLogout={logout}
+              />
             ) : (
-              <Link className={styles.login} to="/login">
-                Entrar / Cadastrar
-              </Link>
+              <Link className={styles.login} to="/login">Entrar</Link>
             )}
           </div>
         </div>
@@ -136,7 +118,7 @@ export default function StorefrontHeader({
             <path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z" />
             <circle cx="12" cy="10" r="2" />
           </svg>
-          Entregar em <strong>Vila Mariana • 04101-000</strong>
+          Consulte os produtos disponíveis nas lojas cadastradas.
           <svg
             className={styles.down}
             viewBox="0 0 24 24"

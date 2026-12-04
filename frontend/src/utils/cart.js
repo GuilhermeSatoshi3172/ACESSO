@@ -1,5 +1,3 @@
-import { getDemoStore, getDemoStoreProduct } from "../data/demoStores.js";
-
 export function getCartLineId(storeId, productId) {
   return `${storeId}::${productId}`;
 }
@@ -14,10 +12,10 @@ export function getCartSummary(items) {
       throw new Error("A quantidade de um item do carrinho é inválida.");
     }
 
-    const store = getDemoStore(item.storeId);
-    const product = getDemoStoreProduct(item.storeId, item.productId);
+    const store = item.store;
+    const product = item.product;
     if (!store || !product) {
-      throw new Error("O carrinho contém um produto ou uma loja inválidos.");
+      throw new Error("Um item do carrinho não contém os dados do catálogo.");
     }
 
     const lineSubtotalCents = Math.round(product.price * 100) * item.quantity;

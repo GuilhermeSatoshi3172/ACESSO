@@ -1,35 +1,66 @@
 # ACESSO
-
 Backend do projeto ACESSO.
 
 ## Estrutura atual
 
 - `backend/app/repositories/`: acesso e operações com o banco de dados.
-- `backend/app/services/`: validação básica e regras de negócio que chamam os repositories.
-- Routes: ainda não implementadas.
+- `backend/app/Services/`: validação e regras de negócio que chamam os repositories.
+- `backend/app/Routes/`: endpoints HTTP organizados por clientes, lojas e administração.
+- `backend/main.py`: criação do app Flask e registro das rotas.
 
 ## Configuração
 
 1. Instale as dependências: `pip install -r requirements.txt`.
-2. Configure `DATABASE_URL` no arquivo `.env` com a conexão do banco.
-3. Não inclua credenciais reais neste arquivo nem no controle de versão.
+2. Copie `.env.example` para `.env` e preencha `DATABASE_URL`.
+3. Configure `APP_SECRET_KEY` com um segredo longo e privado; é obrigatório em produção.
+4. Configure `FRONTEND_ORIGINS` com as origens autorizadas pelo CORS.
+5. Não inclua credenciais reais no controle de versão; `.env` está no `.gitignore`.
 
-## Integração
+## API do backend
 
-Os services usam os parâmetros definidos nos repositories e retornam seus resultados.
-Configure `DATABASE_URL` com a connection string PostgreSQL do Supabase. O arquivo
-`.env` não deve ser preenchido com credenciais reais no controle de versão.
+Inicie com `python -m backend.main`. A API usa o prefixo `/api/v1`; `GET /api/v1/health`
+verifica se o app está ativo.
 
-Antes de publicar endpoints, revise o esquema real do Supabase e padronize o
-tratamento de erros e os retornos dos repositories. No momento, alguns repositories
-convertem erros em `None` e há divergências nos nomes de tabelas/colunas, que podem
-impedir operações específicas. O total do pedido também deve ser calculado no
-backend, nunca aceito diretamente do navegador.
+**Endpoints principais**
+
+- Catálogo público: `GET /lojas`, `GET /lojas/<id>`, `GET /lojas/<id>/produtos`, `GET /produtos` e `GET /categorias`.
+- Autenticação: `POST /auth/login`, `POST /auth/cadastro/lojista` e `GET /auth/me`.
+- Cliente: cadastro, endereços, carrinho e criação/cancelamento de pedidos em `/clientes`.
+- Lojista: cadastro de produto, estoque e pedidos em `/lojas`; leituras públicas de loja/produtos não exigem login.
+- Administração: listagens e remoções em `/admin`, somente para perfil administrador.
+
+O login aceita `tipo` como `cliente`, `lojista` ou `admin`, verifica hash bcrypt e retorna
+token Bearer assinado com validade de oito horas. Rotas privadas verificam o perfil e o
+vínculo do usuário com seu carrinho/loja. `APP_SECRET_KEY` deve ser estável e privada; em
+produção é obrigatória. Use HTTPS em produção. O primeiro administrador é criado localmente
+com `python -m backend.bootstrap_admin`; o comando não expõe a senha e recusa criar outro
+admin se já existir um. O cadastro de lojista cria usuário, endereço e loja na mesma transação.
+
+As consultas foram alinhadas ao schema informado: tabelas `loja`/`produtos`, colunas
+`preco_produto`, `peso_produto`, `numero_casa`, `complementos` e `valor_total`. Não se grava
+descrição porque essa coluna não existe. O backend obtém preço do produto e calcula o total;
+na criação do pedido, confere o estoque, grava pedido/itens e baixa estoque atomicamente.
+O checkout cria pedido pendente; pagamento não está integrado. Erros de validação, sessão,
+permissão, registro inexistente e conflitos de integridade retornam `400`, `401`, `403`,
+`404` e `409`, respectivamente.
+
+**Verificação**
+
+Build do frontend, smoke tests, conexão PostgreSQL (`SELECT 1`), leituras públicas/privadas e
+testes de sessão/perfil passaram. Login inválido foi conferido contra o banco. Testes de login
+válido e autorização usaram repositórios simulados; nenhuma conta, pedido ou produto foi
+criado/alterado durante os testes. No banco consultado há cliente, mas ainda não há lojista
+ou admin; crie essas contas para testar os painéis com perfis reais. Teste escritas em dados
+controlados antes da entrega/publicação.
 
 ## Frontend
 
-O frontend React está em migração gradual. As páginas HTML antigas permanecem
-disponíveis em `frontend/html/` até que suas substituições sejam verificadas.
+O app React carrega lojas/produtos do backend, envia cadastros, autentica clientes e lojistas,
+sincroniza o carrinho e cria pedidos pendentes. Não há integração de pagamento.
+Em desenvolvimento, a URL padrão é
+`http://127.0.0.1:5000`; em produção configure `VITE_API_URL` no ambiente de build
+da Vercel. O backend permite CORS para `localhost:5173` por padrão; configure
+`FRONTEND_ORIGINS` para permitir a origem de produção.
 
 ```powershell
 cd frontend
@@ -40,33 +71,20 @@ npm run build
 
 O build de produção é gerado em `frontend/dist/`. Para a Vercel, use `frontend`
 como diretório raiz, `npm run build` como comando de build e `dist` como diretório
-de saída. Quando os endpoints do backend estiverem definidos, configure
-`VITE_API_URL` no ambiente da Vercel; o frontend ainda não chama endpoints.
-`frontend/.env.example` serve como referência e não contém credenciais.
+de saída. `frontend/.env.example` contém apenas a URL local da API. Os arquivos
+HTML antigos permanecem no repositório, mas não são incluídos no build React.
 
 As páginas React estão disponíveis em `/`, `/login`, `/cadastro`, `/loja-login`,
 `/loja-cadastro`, `/lojas`, `/lojas/:lojaId`, `/carrinho`, `/checkout`,
-`/lojista`, `/admin/login` e `/admin`;
-`frontend/vercel.json` mantém essas rotas diretas funcionando na Vercel. As lojas,
-produtos, carrinho e checkout são demonstrativos. O carrinho existe somente em
-memória, agrupa os itens por loja e não cria pedidos nem processa pagamentos.
-O painel do lojista também usa produtos, estoque e pedidos fictícios em memória;
-suas ações não são persistidas. Os arquivos legados do painel continuam
-acessíveis em `/html/painelLojista.html`. Clientes e lojistas usam contas
-demonstrativas guardadas no `localStorage`; após cadastro ou login, a sessão da
-aba guarda o e-mail e recupera nome e perfil da conta correspondente. O painel
-do lojista exige essa sessão e redireciona para `/loja-login` quando ela está
-ausente ou inválida. Sair encerra a sessão.
-O painel administrativo exige o login demonstrativo em `/admin/login`; use
-`admin@example.test` / `admin123`. A sessão fica no `sessionStorage` da aba,
-persiste durante atualizações e é encerrada ao sair ou fechar a aba. Isso é
-somente uma proteção demonstrativa de navegação no frontend: as credenciais,
-contas e sessões são controladas pelo navegador e não oferecem autenticação ou
-autorização real contra manipulação local ou chamadas diretas a um backend. O
-painel administrativo reutiliza as lojas e produtos demonstrativos compartilhados
-e mantém usuários fictícios independentes, sem relacioná-los a lojas. As
-exclusões alteram somente o estado em memória da tela; ao recarregar, os dados
-originais voltam.
+`/lojista`, `/admin/login` e `/admin`; `frontend/vercel.json` mantém essas rotas
+diretas funcionando na Vercel. Os painéis de lojista/admin exigem sessão do backend. Nunca
+coloque `APP_SECRET_KEY` em variáveis `VITE_*`, pois elas são públicas no bundle. Os arquivos
+demonstrativos legados permanecem no repositório, mas não são importados pelo app nem incluídos
+no build. O checkout cria pedido pendente, mas não processa cobrança.
+ 
+Para apresentações, abra `/?apresentacao=1`. Esse modo mostra quatro produtos
+ilustrativos com imagens SVG locais e preços fictícios; não consulta nem grava no banco,
+e os botões de compra ficam desativados. A rota `/` continua usando somente o catálogo real.
 
 ### Acompanhamento de segurança: `deepmerge-ts`
 
@@ -93,5 +111,7 @@ quando houver uma atualização compatível do Flowbite React.
 
 ## Status
 
-Este README descreve apenas a camada de repositories; endpoints e regras de
-negócio serão documentados quando estiverem implementados.
+As rotas, autenticação simulada, leituras da API e build foram validados. O cadastro
+de cliente e de loja, o carrinho e os pedidos estão ligados ao backend, mas não foram
+executados contra dados reais durante os testes para evitar criar ou alterar registros.
+Faça testes controlados antes da entrega final.

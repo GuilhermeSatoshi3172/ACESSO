@@ -144,11 +144,6 @@ export default function AuthLayout({
 
           {children}
           {links}
-          <p className="secure-note">
-            <span aria-hidden="true">◇</span>
-            Demonstração: conta salva apenas neste navegador. Não é autenticação
-            real; não use uma senha real.
-          </p>
         </div>
       </section>
     </main>

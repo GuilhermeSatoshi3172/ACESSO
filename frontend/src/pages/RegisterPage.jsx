@@ -1,15 +1,47 @@
+import { useState } from "react";
 import { Button } from "flowbite-react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import AuthField from "../components/auth/AuthField.jsx";
 import PasswordField from "../components/auth/PasswordField.jsx";
 import AuthLayout from "../components/layout/AuthLayout.jsx";
-import useDemoAuthForm from "../hooks/useDemoAuthForm.js";
+import { useAuth } from "../contexts/AuthContext.jsx";
 
 export default function RegisterPage() {
-  const { handleSubmit, message, isSubmitting } = useDemoAuthForm({
-    isShop: false,
-    isRegistration: true,
-  });
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { login, registerCustomer } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+
+    const password = form.elements.namedItem("senha");
+    const confirmation = form.elements.namedItem("confirmar_senha");
+    if (password.value !== confirmation.value) {
+      setMessage("As senhas não correspondem.");
+      return;
+    }
+
+    const values = Object.fromEntries(new FormData(form).entries());
+    setIsSubmitting(true);
+    setMessage("");
+    try {
+      await registerCustomer({
+        nome: values.nome,
+        senha: values.senha,
+        email: values.email,
+        telefone: values.telefone,
+      });
+      await login({ email: values.email, senha: values.senha, tipo: "cliente" });
+      navigate("/", { replace: true });
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <AuthLayout

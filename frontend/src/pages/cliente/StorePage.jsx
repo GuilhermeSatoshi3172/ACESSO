@@ -1,33 +1,64 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import CartNavigationLink from "../../components/cart/CartNavigationLink.jsx";
 import DemoLayout from "../../components/layout/DemoLayout.jsx";
 import StoreProducts from "../../components/stores/StoreProducts.jsx";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useCart } from "../../contexts/CartContext.jsx";
-import { getDemoStore } from "../../data/demoStores.js";
+import { api } from "../../services/api.js";
+import { mapApiProduct, mapApiStore } from "../../utils/catalog.js";
 import styles from "../../styles/Stores.module.css";
 
 export default function StorePage() {
   const { lojaId } = useParams();
-  const store = getDemoStore(lojaId);
+  const { user } = useAuth();
   const { addItem } = useCart();
-  const [message, setMessage] = useState("");
+  const [store, setStore] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
-  function addProductToCart(product, storeId) {
-    addItem({ storeId, productId: product.id });
-    setMessage(`${product.name} adicionado à sacola demonstrativa.`);
+  useEffect(() => {
+    let active = true;
+    Promise.all([api.getStore(lojaId), api.getStoreProducts(lojaId)])
+      .then(([storeResult, productResult]) => {
+        if (active) {
+          setStore(mapApiStore(storeResult.data));
+          setProducts(productResult.data.map(mapApiProduct));
+        }
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [lojaId]);
+
+  async function addProductToCart(product, storeId) {
+    await addItem({ storeId, productId: product.id });
   }
 
-  if (!store) {
+  if (isLoading) {
     return (
       <DemoLayout
-        title="Loja não encontrada"
-        description="A loja solicitada não está disponível nesta demonstração."
-        showCustomerSession
+        title="Carregando loja"
+        description="Buscando os dados cadastrados no backend."
       >
-        <Link className={styles.backLink} to="/lojas">
-          Voltar para as lojas
-        </Link>
+      </DemoLayout>
+    );
+  }
+
+  if (loadError || !store) {
+    return (
+      <DemoLayout
+        title="Loja indisponível"
+        description={loadError || "A loja não foi encontrada."}
+      >
+        <Link className={styles.backLink} to="/lojas">Voltar para as lojas</Link>
       </DemoLayout>
     );
   }
@@ -35,9 +66,7 @@ export default function StorePage() {
   return (
     <DemoLayout
       title={store.name}
-      description={store.description}
-      notice="Loja demonstrativa: informações e produtos são fictícios. Nenhuma operação real é realizada."
-      showCustomerSession
+      description={store.location || "Loja cadastrada na plataforma."}
     >
       <div className={styles.pageNavigation}>
         <nav className={styles.breadcrumb} aria-label="Navegação estrutural">
@@ -50,14 +79,16 @@ export default function StorePage() {
         <CartNavigationLink />
       </div>
       <div className={styles.storeSummary}>
-        <span className={styles.demoBadge}>Demonstração</span>
-        <p>{store.specialty}</p>
-        <p>{store.location}</p>
+        <p>{store.location || "Endereço não informado"}</p>
+        <p>
+          {store.productCount} {store.productCount === 1 ? "produto cadastrado" : "produtos cadastrados"}
+        </p>
       </div>
-      <StoreProducts store={store} onAdd={addProductToCart} />
-      <p className={styles.storeStatus} role="status" aria-live="polite">
-        {message}
-      </p>
+      <StoreProducts
+        store={store}
+        products={products}
+        onAdd={user?.id_tipo === 1 ? addProductToCart : undefined}
+      />
       <Link className={styles.backLink} to="/lojas">
         Voltar para as lojas
       </Link>

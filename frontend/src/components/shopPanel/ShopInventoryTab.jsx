@@ -31,9 +31,7 @@ export default function ShopInventoryTab({
       <div className={styles.sectionHeader}>
         <div>
           <h2>Controle de estoque</h2>
-          <p>
-            Quantidades, preços e disponibilidade desta loja demonstrativa.
-          </p>
+          <p>Quantidades, preços e disponibilidade da sua loja.</p>
         </div>
         <Button
           className={styles.primaryButton}
@@ -45,7 +43,7 @@ export default function ShopInventoryTab({
       </div>
       {products.length === 0 ? (
         <div className={styles.emptyState}>
-          <strong>Nenhum produto no estoque demonstrativo</strong>
+          <strong>Nenhum produto no estoque</strong>
           Adicione um produto para começar a organizar seu estoque.
         </div>
       ) : (
@@ -58,9 +56,6 @@ export default function ShopInventoryTab({
               </div>
               <h3>{product.name}</h3>
               <p className={styles.category}>{product.category}</p>
-              <p className={styles.productDescription}>
-                {product.description || "Sem descrição cadastrada."}
-              </p>
               <div className={styles.productMetrics}>
                 <div className={styles.metric}>
                   <span>Quantidade</span>

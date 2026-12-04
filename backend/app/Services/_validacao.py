@@ -33,6 +33,22 @@ def numero_positivo(valor, campo):
     return numero
 
 
+def inteiro_positivo(valor, campo):
+    numero = numero_positivo(valor, campo)
+    if numero != numero.to_integral_value():
+        raise ValueError(f"{campo} deve ser um número inteiro.")
+    return int(numero)
+
+
+def inteiro_nao_negativo(valor, campo):
+    numero = numero_nao_negativo(valor, campo)
+    if numero != numero.to_integral_value():
+        raise ValueError(f"{campo} deve ser um número inteiro.")
+    return int(numero)
+
+
 def gerar_hash_senha(senha):
     senha = texto_obrigatorio(senha, "Senha")
+    if len(senha) < 8:
+        raise ValueError("A senha deve ter pelo menos 8 caracteres.")
     return bcrypt.hashpw(senha.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
