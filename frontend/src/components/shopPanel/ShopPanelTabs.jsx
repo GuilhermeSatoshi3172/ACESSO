@@ -3,20 +3,17 @@ import styles from "../../styles/ShopPanel.module.css";
 const tabDefinitions = [
   { id: "stock", label: "Estoque", icon: "▦" },
   { id: "orders", label: "Pedidos", icon: "▤" },
-  { id: "materials", label: "Materiais", icon: "▧" },
 ];
 
 export default function ShopPanelTabs({
   activeTab,
   productCount,
   orderCount,
-  materialCount,
   onChange,
 }) {
   const counts = {
     stock: `${productCount} produtos`,
     orders: `${orderCount} pedidos`,
-    materials: `${materialCount} materiais`,
   };
 
   return (

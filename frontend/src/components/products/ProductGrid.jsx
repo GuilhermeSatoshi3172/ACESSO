@@ -1,22 +1,24 @@
 import { Button } from "flowbite-react";
 import ProductCard from "./ProductCard.jsx";
-import { getStorefrontStoreForProduct } from "../../data/demoStores.js";
 import styles from "../../styles/Storefront.module.css";
 
 export default function ProductGrid({
   products,
+  isLoading,
+  loadError,
   searchValue,
   selectedCategory,
   onReset,
   onShowAll,
   onAdd,
+  presentationMode,
 }) {
   const title =
     selectedCategory !== "Todos"
       ? selectedCategory
       : searchValue.trim()
         ? "Resultados da busca"
-        : "Preço baixo, obra em dia";
+        : "Produtos disponíveis";
 
   return (
     <section className={styles.productSection} id="produtos">
@@ -27,7 +29,7 @@ export default function ProductGrid({
           href="#produtos"
           onClick={onReset}
         >
-          Ver ofertas
+          Limpar filtros
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -40,22 +42,25 @@ export default function ProductGrid({
         </a>
       </div>
       <div className={styles.productGrid}>
+        {isLoading && <div className={styles.empty}>Carregando produtos…</div>}
+        {!isLoading && loadError && (
+          <div className={styles.empty} role="alert">{loadError}</div>
+        )}
         {products.map((product) => {
-          const store = getStorefrontStoreForProduct(product.id);
-
           return (
             <ProductCard
               key={product.id}
               product={product}
-              storeId={store.id}
-              storeName={store.name}
-              onAdd={onAdd}
+              storeId={product.storeId}
+              storeName={product.storeName}
+              onAdd={presentationMode ? undefined : onAdd}
+              presentationMode={presentationMode}
             />
           );
         })}
-        {products.length === 0 && (
+        {!isLoading && !loadError && products.length === 0 && (
           <div className={styles.empty}>
-            Não encontramos produtos com esse nome. Tente outra busca.
+            Não há produtos disponíveis para esses filtros.
           </div>
         )}
       </div>

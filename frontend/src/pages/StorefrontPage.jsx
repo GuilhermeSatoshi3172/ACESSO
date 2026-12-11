@@ -1,26 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import BenefitsBar from "../components/storefront/BenefitsBar.jsx";
 import CategoryNav from "../components/storefront/CategoryNav.jsx";
 import MobileNav from "../components/storefront/MobileNav.jsx";
-import PromoSection from "../components/storefront/PromoSection.jsx";
 import ProductGrid from "../components/products/ProductGrid.jsx";
 import StorefrontHeader from "../components/storefront/StorefrontHeader.jsx";
-import WeeklyOffer from "../components/storefront/WeeklyOffer.jsx";
+import { useAuth } from "../contexts/AuthContext.jsx";
 import { useCart } from "../contexts/CartContext.jsx";
-import {
-  catalogProducts,
-  demoCategories,
-  featuredOffer,
-} from "../data/demoProducts.js";
-import { getStorefrontStoreForProduct } from "../data/demoStores.js";
+import { presentationProducts } from "../data/presentationProducts.js";
+import { api } from "../services/api.js";
+import { mapApiProduct } from "../utils/catalog.js";
 import styles from "../styles/Storefront.module.css";
 
 export default function StorefrontPage() {
-  const { addItem, itemCount } = useCart();
+  const presentationMode = new URLSearchParams(window.location.search).get("apresentacao") === "1";
+  const { user } = useAuth();
+  const { addItem, itemCount, error: cartError } = useCart();
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [searchValue, setSearchValue] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [toastMessage, setToastMessage] = useState("");
   const toastTimer = useRef(null);
+
+  useEffect(() => {
+    if (presentationMode) {
+      setProducts(presentationProducts);
+      setIsLoading(false);
+      return undefined;
+    }
+    let active = true;
+    api
+      .listProducts()
+      .then(({ data }) => {
+        if (active) setProducts(data.map(mapApiProduct));
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [presentationMode]);
 
   useEffect(
     () => () => {
@@ -32,7 +55,7 @@ export default function StorefrontPage() {
   const filteredProducts = useMemo(() => {
     const query = searchValue.trim().toLocaleLowerCase("pt-BR");
 
-    return catalogProducts.filter((product) => {
+    return products.filter((product) => {
       const searchableText = [
         product.name,
         product.brand,
@@ -46,7 +69,16 @@ export default function StorefrontPage() {
 
       return matchesText && matchesCategory;
     });
-  }, [searchValue, selectedCategory]);
+  }, [products, searchValue, selectedCategory]);
+
+  const categories = useMemo(
+    () => ["Todos", ...new Set(products.map((product) => product.category).filter(Boolean))],
+    [products],
+  );
+
+  useEffect(() => {
+    if (cartError) showToast(cartError);
+  }, [cartError]);
 
   function showToast(message) {
     window.clearTimeout(toastTimer.current);
@@ -65,9 +97,9 @@ export default function StorefrontPage() {
     showToast("Você está vendo todos os produtos disponíveis.");
   }
 
-  function addProductToCart(product, storeId) {
-    addItem({ storeId, productId: product.id });
-    showToast(`${product.name} adicionado à sacola demonstrativa.`);
+  async function addProductToCart(product, storeId) {
+    const success = await addItem({ storeId, productId: product.id });
+    if (success) showToast(`${product.name} adicionado ao carrinho.`);
   }
 
   function selectCategory(category) {
@@ -82,13 +114,12 @@ export default function StorefrontPage() {
       <StorefrontHeader
         searchValue={searchValue}
         onSearchChange={(event) => setSearchValue(event.target.value)}
-        onToast={showToast}
         cartCount={itemCount}
       />
       <main className={`${styles.layout} ${styles.wrap}`} id="inicio">
         <div className={styles.crumb}>
           Início <span aria-hidden="true">›</span>{" "}
-          <b>Ofertas para sua obra</b>
+          <b>Catálogo de materiais</b>
         </div>
         <div className={styles.intro}>
           <div>
@@ -108,26 +139,27 @@ export default function StorefrontPage() {
             </svg>
           </a>
         </div>
+        {presentationMode && (
+          <p role="note">
+            Modo de apresentação: catálogo e valores ilustrativos; nenhuma operação é enviada ao banco.
+          </p>
+        )}
         <CategoryNav
-          categories={demoCategories}
+          categories={categories.length > 1 ? categories : []}
           selectedCategory={selectedCategory}
           onSelect={selectCategory}
         />
-        <WeeklyOffer
-          product={featuredOffer}
-          store={getStorefrontStoreForProduct(featuredOffer.id)}
-          onAdd={addProductToCart}
-        />
-        <BenefitsBar />
         <ProductGrid
           products={filteredProducts}
+          isLoading={isLoading}
+          loadError={loadError}
           searchValue={searchValue}
           selectedCategory={selectedCategory}
           onReset={resetFilters}
           onShowAll={showAllProducts}
-          onAdd={addProductToCart}
+          onAdd={user?.id_tipo === 1 ? addProductToCart : undefined}
+          presentationMode={presentationMode}
         />
-        <PromoSection onToast={showToast} />
       </main>
       <MobileNav onToast={showToast} />
       <div

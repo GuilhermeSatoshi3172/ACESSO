@@ -2,8 +2,9 @@ from backend.app.repositories import repositorio_clientes
 
 from ._validacao import (
     gerar_hash_senha,
+    inteiro_nao_negativo,
+    inteiro_positivo,
     identificador_obrigatorio,
-    numero_positivo,
     texto_obrigatorio,
 )
 
@@ -37,12 +38,25 @@ def obter_itens_carrinho(id_carrinho):
     )
 
 
-def adicionar_item_carrinho(id_carrinho, id_produto, quantidade, preco_unitario):
+def listar_enderecos(id_usuario):
+    return repositorio_clientes.lista_enderecos_cliente(
+        identificador_obrigatorio(id_usuario, "ID do usuário")
+    )
+
+
+def adicionar_item_carrinho(id_carrinho, id_produto, quantidade):
     return repositorio_clientes.adiciona_ic(
         identificador_obrigatorio(id_carrinho, "ID do carrinho"),
         identificador_obrigatorio(id_produto, "ID do produto"),
-        numero_positivo(quantidade, "Quantidade"),
-        numero_positivo(preco_unitario, "Preço unitário"),
+        inteiro_positivo(quantidade, "Quantidade"),
+    )
+
+
+def atualizar_item_carrinho(id_carrinho, id_produto, quantidade):
+    return repositorio_clientes.atualiza_quantidade_ic(
+        identificador_obrigatorio(id_carrinho, "ID do carrinho"),
+        identificador_obrigatorio(id_produto, "ID do produto"),
+        inteiro_nao_negativo(quantidade, "Quantidade"),
     )
 
 
@@ -58,25 +72,18 @@ def finalizar_pedido(
     id_endereco,
     id_carrinho,
     id_loja,
-    preco_total_calculado,
-    id_produto=None,
-    quantidade=None,
-    preco_unitario=None,
 ):
     return repositorio_clientes.realiza_pedido(
         identificador_obrigatorio(id_usuario, "ID do usuário"),
         identificador_obrigatorio(id_endereco, "ID do endereço"),
         identificador_obrigatorio(id_carrinho, "ID do carrinho"),
         identificador_obrigatorio(id_loja, "ID da loja"),
-        numero_positivo(preco_total_calculado, "Total do pedido"),
-        id_produto,
-        quantidade,
-        preco_unitario,
     )
 
 
-def cancelar_pedido(id_pedido):
+def cancelar_pedido(id_usuario, id_pedido):
     return repositorio_clientes.cancela_pedido(
+        identificador_obrigatorio(id_usuario, "ID do usuário"),
         identificador_obrigatorio(id_pedido, "ID do pedido")
     )
 

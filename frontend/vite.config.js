@@ -15,12 +15,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         app: resolve(frontendRoot, "index.html"),
-        storefront: resolve(frontendRoot, "html/index.html"),
-        customerLogin: resolve(frontendRoot, "html/login.html"),
-        customerRegistration: resolve(frontendRoot, "html/cadastro.html"),
-        shopLogin: resolve(frontendRoot, "html/loja-login.html"),
-        shopRegistration: resolve(frontendRoot, "html/loja-cadastro.html"),
-        shopPanel: resolve(frontendRoot, "html/painelLojista.html"),
       },
     },
   },

@@ -1,5 +1,6 @@
-import psycopg2
 import os
+
+import psycopg2
 from dotenv import load_dotenv
 
 # Carrega as variáveis do arquivo .env
@@ -9,12 +10,6 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 def conectar():
-
-        connection = psycopg2.connect(DATABASE_URL)
-        return connection
-    # try:
-
-        
-    # except psycopg2.Error as erro:
-    #     erro = print(f"Erro ao conectar ao banco de dados: {erro}")
-    #     return erro
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL não está configurada.")
+    return psycopg2.connect(DATABASE_URL)

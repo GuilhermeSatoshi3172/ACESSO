@@ -1,15 +1,53 @@
+import { useState } from "react";
 import { Button } from "flowbite-react";
 import { Link } from "react-router";
 import AuthField from "../components/auth/AuthField.jsx";
 import PasswordField from "../components/auth/PasswordField.jsx";
 import AuthLayout from "../components/layout/AuthLayout.jsx";
-import useDemoAuthForm from "../hooks/useDemoAuthForm.js";
+import { useAuth } from "../contexts/AuthContext.jsx";
+import { useNavigate } from "react-router";
 
 export default function ShopRegisterPage() {
-  const { handleSubmit, message, isSubmitting } = useDemoAuthForm({
-    isShop: true,
-    isRegistration: true,
-  });
+  const { login, registerShop } = useAuth();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const values = Object.fromEntries(new FormData(form).entries());
+    if (values.senha !== values.confirmar_senha) {
+      setMessage("As senhas não correspondem.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setMessage("");
+    try {
+      await registerShop({
+        nome: values.nome,
+        senha: values.senha,
+        email: values.email,
+        telefone: values.telefone,
+        nome_loja: values.nome_loja,
+        cnpj: values.cnpj.replace(/\D/g, ""),
+        nome_rua: values.nome_rua,
+        numero_casa: values.numero_casa,
+        cidade: values.cidade,
+        cep: values.cep,
+        estado: values.estado.toUpperCase(),
+        complementos: values.complementos,
+      });
+      await login({ email: values.email, senha: values.senha, tipo: "lojista" });
+      navigate("/lojista", { replace: true });
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <AuthLayout
@@ -24,7 +62,7 @@ export default function ShopRegisterPage() {
       pageTitle="Cadastro de lojista — Obraê"
       kicker="Vamos começar"
       heading="Cadastre sua loja"
-      description="Informe os dados da loja e crie uma senha de acesso."
+      description="Cadastre a conta, o endereço e a loja em uma única operação."
       links={
         <>
           <p className="switch-page">
@@ -37,154 +75,30 @@ export default function ShopRegisterPage() {
         </>
       }
     >
-      <form
-        className="auth-form shop-register-form"
-        id="shop-register-form"
-        noValidate
-        onSubmit={handleSubmit}
-      >
-        <AuthField
-          id="shop-register-name"
-          name="nome_loja"
-          label="Nome da loja"
-          type="text"
-          placeholder="Nome da sua loja"
-          autoComplete="organization"
-          icon="store"
-          required
-        />
-        <AuthField
-          id="shop-register-email"
-          name="email"
-          label="E-mail do lojista"
-          type="email"
-          placeholder="loja@email.com"
-          autoComplete="email"
-          icon="email"
-          required
-        />
-
+      <form className="auth-form shop-register-form" noValidate onSubmit={handleSubmit}>
+        <AuthField id="shop-owner-name" name="nome" label="Nome do responsável" type="text" autoComplete="name" required />
+        <AuthField id="shop-name" name="nome_loja" label="Nome da loja" type="text" autoComplete="organization" required />
+        <AuthField id="shop-email" name="email" label="E-mail" type="email" autoComplete="email" required />
         <div className="field-grid">
-          <AuthField
-            containerClassName="field-group"
-            id="shop-register-phone"
-            name="telefone"
-            label="Telefone de contato"
-            type="tel"
-            placeholder="(11) 99999-9999"
-            autoComplete="tel"
-            required
-          />
-          <AuthField
-            containerClassName="field-group"
-            id="shop-register-cnpj"
-            name="cnpj"
-            label="CNPJ"
-            type="text"
-            inputMode="numeric"
-            placeholder="00.000.000/0000-00"
-            maxLength={18}
-            pattern="([0-9]{14}|[0-9]{2}\.[0-9]{3}\.[0-9]{3}/[0-9]{4}-[0-9]{2})"
-            autoComplete="off"
-            required
-          />
+          <AuthField containerClassName="field-group" id="shop-phone" name="telefone" label="Telefone" type="tel" autoComplete="tel" required />
+          <AuthField containerClassName="field-group" id="shop-cnpj" name="cnpj" label="CNPJ" type="text" inputMode="numeric" required />
         </div>
-
-        <AuthField
-          id="shop-register-street"
-          name="rua"
-          label="Rua"
-          type="text"
-          placeholder="Nome da rua"
-          autoComplete="address-line1"
-          required
-        />
-
+        <AuthField id="shop-street" name="nome_rua" label="Rua" type="text" autoComplete="address-line1" required />
         <div className="field-grid">
-          <AuthField
-            containerClassName="field-group"
-            id="shop-register-address-number"
-            name="numero_endereco"
-            label="Número do endereço"
-            type="text"
-            placeholder="Número"
-            autoComplete="address-line2"
-            required
-          />
-          <AuthField
-            containerClassName="field-group"
-            id="shop-register-cep"
-            name="cep"
-            label="CEP"
-            type="text"
-            inputMode="numeric"
-            placeholder="00000-000"
-            maxLength={9}
-            pattern="([0-9]{8}|[0-9]{5}-[0-9]{3})"
-            autoComplete="postal-code"
-            required
-          />
+          <AuthField containerClassName="field-group" id="shop-number" name="numero_casa" label="Número" type="text" autoComplete="address-line2" required />
+          <AuthField containerClassName="field-group" id="shop-postcode" name="cep" label="CEP" type="text" autoComplete="postal-code" required />
         </div>
-
         <div className="field-grid">
-          <AuthField
-            containerClassName="field-group"
-            id="shop-register-city"
-            name="cidade"
-            label="Cidade"
-            type="text"
-            placeholder="Sua cidade"
-            autoComplete="address-level2"
-            required
-          />
-          <AuthField
-            containerClassName="field-group"
-            id="shop-register-state"
-            name="estado"
-            label="Estado (UF)"
-            type="text"
-            placeholder="SP"
-            maxLength={2}
-            pattern="[A-Za-z]{2}"
-            autoComplete="address-level1"
-            required
-          />
+          <AuthField containerClassName="field-group" id="shop-city" name="cidade" label="Cidade" type="text" autoComplete="address-level2" required />
+          <AuthField containerClassName="field-group" id="shop-state" name="estado" label="Estado (UF)" type="text" maxLength={2} autoComplete="address-level1" required />
         </div>
-
+        <AuthField id="shop-complement" name="complementos" label="Complemento (opcional)" type="text" autoComplete="off" />
         <div className="password-grid">
-          <PasswordField
-            containerClassName="password-field"
-            id="shop-register-password"
-            name="senha"
-            label="Senha"
-            placeholder="Mínimo de 8 caracteres"
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-          <PasswordField
-            containerClassName="password-field"
-            id="shop-register-confirm-password"
-            name="confirmar_senha"
-            label="Confirmar senha"
-            placeholder="Repita sua senha"
-            autoComplete="new-password"
-            minLength={8}
-            showToggle={false}
-            required
-          />
+          <PasswordField containerClassName="password-field" id="shop-password" name="senha" label="Senha" autoComplete="new-password" minLength={8} required />
+          <PasswordField containerClassName="password-field" id="shop-password-confirm" name="confirmar_senha" label="Confirmar senha" autoComplete="new-password" minLength={8} required />
         </div>
-
-        <Button
-          className="submit-button"
-          type="submit"
-          disabled={isSubmitting}
-        >
-          Cadastrar loja <span aria-hidden="true">→</span>
-        </Button>
-        <p className="form-message" role="status" aria-live="polite">
-          {message}
-        </p>
+        <Button className="submit-button" type="submit" disabled={isSubmitting}>Cadastrar loja</Button>
+        <p className="form-message" role="alert" aria-live="polite">{message}</p>
       </form>
     </AuthLayout>
   );

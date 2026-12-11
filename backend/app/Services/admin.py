@@ -21,6 +21,10 @@ def listar_lojas():
     return repositorio_admin.lista_lojas()
 
 
+def listar_produtos():
+    return repositorio_admin.lista_produtos()
+
+
 def remover_usuario(id_usuario):
     return repositorio_admin.remove_usuario(
         identificador_obrigatorio(id_usuario, "ID do usuário")

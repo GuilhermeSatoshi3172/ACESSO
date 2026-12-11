@@ -8,43 +8,36 @@ import {
   ModalHeader,
   Select,
   TextInput,
-  Textarea,
 } from "flowbite-react";
 import styles from "../../styles/ShopPanel.module.css";
 
-const categories = [
-  "Materiais",
-  "Pintura",
-  "Ferramentas",
-  "Hidráulica",
-  "Elétrica",
-  "Outros",
-];
-
-function getInitialValues(product, catalogMaterial) {
+function getInitialValues(product, catalogMaterial, categories) {
   const source = product || catalogMaterial;
 
   return {
     name: source?.name || "",
-    category: source?.category || "Materiais",
+    category: String(
+      source?.id_categoria ?? categories[0]?.id_categoria ?? "",
+    ),
     quantity: String(product?.quantity ?? 0),
     price:
       source?.price === undefined || source?.price === null
         ? ""
         : String(source.price),
     measure: product?.measure || catalogMaterial?.measure || "",
-    description: product?.description || "",
+    weight: product?.weight == null ? "" : String(product.weight),
   };
 }
 
 export default function ShopProductFormModal({
   product,
   catalogMaterial,
+  categories,
   onClose,
   onSave,
 }) {
   const [values, setValues] = useState(() =>
-    getInitialValues(product, catalogMaterial),
+    getInitialValues(product, catalogMaterial, categories),
   );
   const [error, setError] = useState("");
 
@@ -60,6 +53,7 @@ export default function ShopProductFormModal({
     event.preventDefault();
     const quantity = Number(values.quantity);
     const price = Number(values.price);
+    const weight = values.weight.trim() === "" ? null : Number(values.weight);
 
     if (!values.name.trim()) {
       setError("Informe o nome do produto.");
@@ -85,13 +79,18 @@ export default function ShopProductFormModal({
       return;
     }
 
+    if (weight !== null && (!Number.isFinite(weight) || weight < 0)) {
+      setError("Informe um peso válido igual ou maior que zero.");
+      return;
+    }
+
     onSave({
       name: values.name.trim(),
-      category: values.category,
+      id_categoria: Number(values.category),
       quantity,
       price: Math.round(price * 100) / 100,
       measure: values.measure.trim(),
-      description: values.description.trim(),
+      weight,
     });
   }
 
@@ -100,12 +99,11 @@ export default function ShopProductFormModal({
   return (
     <Modal show size="lg" onClose={onClose}>
       <ModalHeader>
-        {isEditing ? "Editar produto demonstrativo" : "Adicionar produto demonstrativo"}
+        {isEditing ? "Editar produto" : "Adicionar produto"}
       </ModalHeader>
       <ModalBody>
         <p className={styles.modalDescription}>
-          Os valores informados alteram apenas esta demonstração e não são
-          publicados na vitrine nem enviados ao backend.
+          As alterações serão salvas no cadastro desta loja.
         </p>
         <form
           className={styles.modalForm}
@@ -134,8 +132,8 @@ export default function ShopProductFormModal({
                 required
               >
                 {categories.map((category) => (
-                  <option value={category} key={category}>
-                    {category}
+                  <option value={category.id_categoria} key={category.id_categoria}>
+                    {category.categoria}
                   </option>
                 ))}
               </Select>
@@ -173,7 +171,7 @@ export default function ShopProductFormModal({
               />
             </div>
             <div className={styles.formField}>
-              <Label htmlFor="shop-product-measure">Peso / medida / unidade</Label>
+              <Label htmlFor="shop-product-measure">Unidade de medida</Label>
               <TextInput
                 id="shop-product-measure"
                 name="measure"
@@ -184,13 +182,14 @@ export default function ShopProductFormModal({
             </div>
           </div>
           <div className={styles.formField}>
-            <Label htmlFor="shop-product-description">Descrição</Label>
-            <Textarea
-              id="shop-product-description"
-              name="description"
-              rows={3}
-              maxLength={500}
-              value={values.description}
+            <Label htmlFor="shop-product-weight">Peso em kg (opcional)</Label>
+            <TextInput
+              id="shop-product-weight"
+              name="weight"
+              type="number"
+              min="0"
+              step="0.001"
+              value={values.weight}
               onChange={updateField}
             />
           </div>

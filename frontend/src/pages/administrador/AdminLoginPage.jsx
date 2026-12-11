@@ -1,91 +1,58 @@
 import { useState } from "react";
-import { Button, Label, TextInput } from "flowbite-react";
+import { Button } from "flowbite-react";
 import { Link, Navigate, useNavigate } from "react-router";
-import DemoLayout from "../../components/layout/DemoLayout.jsx";
-import { demoAdminCredentials } from "../../data/demoAdmin.js";
-import {
-  isDemoAdminAuthenticated,
-  loginDemoAdmin,
-} from "../../services/demoAuth.js";
-import styles from "../../styles/AdminPanel.module.css";
+import AuthField from "../../components/auth/AuthField.jsx";
+import PasswordField from "../../components/auth/PasswordField.jsx";
+import AuthLayout from "../../components/layout/AuthLayout.jsx";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 
 export default function AdminLoginPage() {
+  const { login, user } = useAuth();
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (isDemoAdminAuthenticated()) {
-    return <Navigate to="/admin" replace />;
-  }
+  if (user?.id_tipo === 3) return <Navigate to="/admin" replace />;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const values = Object.fromEntries(new FormData(form).entries());
+    setIsSubmitting(true);
     setMessage("");
-
-    const formData = new FormData(event.currentTarget);
-    const result = loginDemoAdmin({
-      email: formData.get("email"),
-      password: formData.get("password"),
-    });
-
-    if (result.message) {
-      setMessage(result.message);
-      return;
+    try {
+      await login({ ...values, tipo: "admin" });
+      navigate("/admin", { replace: true });
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    navigate(result.redirectTo, { replace: true });
   }
 
   return (
-    <DemoLayout
-      title="Acesso administrativo demonstrativo"
-      pageTitle="Acesso administrativo demonstrativo"
-      description="Entre com as credenciais administrativas demonstrativas para acessar o painel."
-      notice="A sessão administrativa é validada neste navegador e permanece ativa enquanto a aba estiver aberta. Este fluxo não oferece autenticação ou autorização real no servidor."
+    <AuthLayout
+      isShop
+      isRegistration={false}
+      accountType="Administração"
+      brandEyebrow="Área administrativa"
+      brandTitle="Gerencie a plataforma."
+      brandDescription="Acesse com uma conta administrativa cadastrada no banco."
+      artworkNote="Acesso protegido pelo backend"
+      panelFooter="Obraê — administração"
+      pageTitle="Acesso administrativo — Obraê"
+      kicker="Autenticação segura"
+      heading="Entrar como administrador"
+      description="Use as credenciais de uma conta com perfil administrativo."
+      links={<p className="switch-page"><Link to="/">Voltar à vitrine</Link></p>}
     >
-      <div className={styles.loginWrap}>
-        <section className={styles.loginCard}>
-          <h2>Entrar na demonstração</h2>
-          <p>Informe o e-mail e a senha demonstrativos para continuar.</p>
-          <form className={styles.loginForm} onSubmit={handleSubmit}>
-            <div className={styles.loginField}>
-              <Label htmlFor="admin-demo-email">E-mail</Label>
-              <TextInput
-                autoComplete="username"
-                id="admin-demo-email"
-                name="email"
-                placeholder={demoAdminCredentials.email}
-                required
-                type="email"
-              />
-            </div>
-            <div className={styles.loginField}>
-              <Label htmlFor="admin-demo-password">Senha</Label>
-              <TextInput
-                autoComplete="current-password"
-                id="admin-demo-password"
-                name="password"
-                placeholder="Senha demonstrativa"
-                required
-                type="password"
-              />
-            </div>
-            <Button className={styles.loginButton} type="submit">
-              Acessar painel
-            </Button>
-            <p className={styles.loginError} role="alert" aria-live="polite">
-              {message}
-            </p>
-          </form>
-          <p className={styles.loginNote} role="note">
-            Credenciais demonstrativas:{" "}
-            <strong>{demoAdminCredentials.email}</strong> /{" "}
-            <strong>{demoAdminCredentials.password}</strong>
-          </p>
-          <Link className={styles.backLink} to="/">
-            Voltar à vitrine
-          </Link>
-        </section>
-      </div>
-    </DemoLayout>
+      <form className="auth-form" noValidate onSubmit={handleSubmit}>
+        <AuthField id="admin-email" name="email" label="E-mail" type="email" autoComplete="username" required />
+        <PasswordField id="admin-password" name="senha" label="Senha" autoComplete="current-password" required />
+        <Button className="submit-button" type="submit" disabled={isSubmitting}>Entrar</Button>
+        <p className="form-message" role="alert" aria-live="polite">{message}</p>
+      </form>
+    </AuthLayout>
   );
 }

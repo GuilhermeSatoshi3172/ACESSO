@@ -6,7 +6,6 @@ import {
   Button,
 } from "flowbite-react";
 import { formatCurrency } from "../../utils/money.js";
-import { getDemoShopOrderTotal } from "../../data/demoShopPanel.js";
 import styles from "../../styles/ShopPanel.module.css";
 
 export default function ShopOrderDetailsModal({ order, onClose }) {
@@ -29,7 +28,7 @@ export default function ShopOrderDetailsModal({ order, onClose }) {
             Status <strong>{order.status}</strong>
           </div>
           <ul className={styles.detailItems}>
-            {order.items.map((item, index) => {
+            {(order.items || []).map((item, index) => {
               const lineTotalCents =
                 Math.round(item.unitPrice * 100) * item.quantity;
 
@@ -45,13 +44,9 @@ export default function ShopOrderDetailsModal({ order, onClose }) {
             })}
           </ul>
           <div className={styles.detailTotal}>
-            <span>Total demonstrativo</span>
-            <strong>{formatCurrency(getDemoShopOrderTotal(order))}</strong>
+            <span>Total do pedido</span>
+            <strong>{formatCurrency(order.total)}</strong>
           </div>
-          <p className={styles.confirmationNote}>
-            Este pedido e seus detalhes são fictícios. Nenhuma operação real foi
-            consultada ou alterada.
-          </p>
         </div>
       </ModalBody>
       <ModalFooter>
