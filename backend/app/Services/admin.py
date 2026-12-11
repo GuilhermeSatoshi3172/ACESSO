@@ -3,9 +3,8 @@ from backend.app.repositories import repositorio_admin
 from ._validacao import gerar_hash_senha, identificador_obrigatorio, texto_obrigatorio
 
 
-def cadastrar_admin(id_usuario, nome, senha, email, telefone):
+def cadastrar_admin( nome, senha, email, telefone):
     return repositorio_admin.cria_admin(
-        identificador_obrigatorio(id_usuario, "ID do usuário"),
         texto_obrigatorio(nome, "Nome"),
         gerar_hash_senha(senha),
         texto_obrigatorio(email, "E-mail"),
@@ -41,3 +40,4 @@ def remover_produto(id_produto):
     return repositorio_admin.remove_produto(
         identificador_obrigatorio(id_produto, "ID do produto")
     )
+

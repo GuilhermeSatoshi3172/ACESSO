@@ -27,19 +27,29 @@ def create_app():
 	@app.after_request
 	def add_cors_headers(response):
 		origin = request.headers.get("Origin")
+		raw_frontend_origins = os.getenv(
+			"FRONTEND_ORIGINS",
+			"http://localhost:5173,http://127.0.0.1:5173",
+		)
 		allowed_origins = {
 			value.strip()
-			for value in os.getenv(
-				"FRONTEND_ORIGINS",
-				"http://localhost:5173,http://127.0.0.1:5173",
-			).split(",")
+			for value in raw_frontend_origins.split(",")
 			if value.strip()
 		}
+		print("CORS DEBUG Origin:", repr(origin), flush=True)
+		print("CORS DEBUG FRONTEND_ORIGINS raw:", repr(raw_frontend_origins), flush=True)
+		print("CORS DEBUG allowed_origins:", repr(sorted(allowed_origins)), flush=True)
+		print("CORS DEBUG origin_authorized:", repr(origin in allowed_origins), flush=True)
 		if origin in allowed_origins:
 			response.headers["Access-Control-Allow-Origin"] = origin
 			response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
 			response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
 			response.headers.add("Vary", "Origin")
+		print(
+			"CORS DEBUG header_added:",
+			repr("Access-Control-Allow-Origin" in response.headers),
+			flush=True,
+		)
 		return response
 
 	@app.get("/api/v1/health")
