@@ -3,7 +3,7 @@ from backend.app.database import conectar
 from psycopg2.extras import RealDictCursor
 
 
-def cria_admin(id_usuario, nome, senha_hash, email, telefone):
+def cria_admin(nome, senha_hash, email, telefone):
     connection = conectar()
 
     if connection is None:
@@ -14,9 +14,12 @@ def cria_admin(id_usuario, nome, senha_hash, email, telefone):
     try:
         cursor = connection.cursor()
         cursor.execute("""
-            INSERT INTO usuarios (id_usuario, nome, senha_hash, id_tipo)
-            VALUES (%s, %s, %s, %s);
-        """, (id_usuario, nome, senha_hash, id_tipo))
+            INSERT INTO usuarios (nome, senha_hash, id_tipo)
+            VALUES (%s, %s, %s)
+            RETURNING id_usuario;
+        """, (nome, senha_hash, id_tipo))
+
+        id_usuario = cursor.fetchone()[0]
 
         cursor.execute("""
             INSERT INTO dados_usuario (id_usuario, email, telefone)
@@ -24,7 +27,8 @@ def cria_admin(id_usuario, nome, senha_hash, email, telefone):
         """, (id_usuario, email, telefone))
         connection.commit()
 
-        return id_usuario
+        resposta = "admin cadastrado com sucesso"
+        return resposta
 
     except Exception:
         connection.rollback()
