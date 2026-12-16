@@ -27,7 +27,7 @@ export const api = {
   setCartItemQuantity: (cartId, productId, quantity) =>
     request(
       `/api/v1/clientes/carrinhos/${encodeURIComponent(cartId)}/itens/${encodeURIComponent(productId)}`,
-      jsonRequest("PATCH", { quantidade }),
+      jsonRequest("PATCH", { quantidade: quantity }),
     ),
   removeCartItem: (cartId, productId) =>
     request(

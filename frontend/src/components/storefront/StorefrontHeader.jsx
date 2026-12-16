@@ -58,17 +58,6 @@ export default function StorefrontHeader({
                 <strong>Selecione uma loja</strong>
               </span>
             </div>
-            <span className={styles.actionIcon} aria-label="Favoritos indisponíveis">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                aria-hidden="true"
-              >
-                <path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.6 4.6 0 0 1 8.5-2.4 4.6 4.6 0 0 1 8.5 2.4Z" />
-              </svg>
-            </span>
             <Link
               className={styles.actionIcon}
               to="/carrinho"

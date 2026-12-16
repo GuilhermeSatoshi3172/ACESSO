@@ -89,7 +89,6 @@ export default function CartPage() {
               <span>Total dos produtos</span>
               <strong>{formatCurrency(total)}</strong>
             </div>
-            <p>Entrega e pagamento serão habilitados junto ao checkout do backend.</p>
             <Link className={styles.primaryAction} to="/checkout">
               Continuar para entrega
             </Link>

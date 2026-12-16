@@ -104,7 +104,7 @@ export default function OrderCheckoutPage() {
   return (
     <DemoLayout
       title="Finalizar pedido"
-      description="O total e o estoque serão recalculados pelo backend. Nenhum pagamento será processado."
+      description="O total e o estoque serão recalculados. Nenhum pagamento será processado."
     >
       {error && <p className={styles.formError} role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}

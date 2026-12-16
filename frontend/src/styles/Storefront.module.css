@@ -604,32 +604,6 @@
   font-weight: 800;
 }
 
-.favorite {
-  position: absolute;
-  z-index: 1;
-  top: 9px;
-  right: 10px;
-  display: grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  padding: 0;
-  border: 0;
-  border-radius: 99px;
-  background: #ffffffdf;
-  color: #727c75;
-}
-
-.favorite:disabled {
-  cursor: not-allowed;
-  opacity: 1;
-}
-
-.favorite svg {
-  width: 16px;
-  height: 16px;
-}
-
 .brandLabel {
   margin-bottom: 6px;
   color: #8a928d;
@@ -1202,13 +1176,6 @@
     left: 7px;
     padding: 4px 5px;
     font-size: 9px;
-  }
-
-  .favorite {
-    top: 6px;
-    right: 7px;
-    width: 26px;
-    height: 26px;
   }
 
   .brandLabel {
