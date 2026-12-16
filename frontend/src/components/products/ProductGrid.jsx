@@ -11,7 +11,6 @@ export default function ProductGrid({
   onReset,
   onShowAll,
   onAdd,
-  presentationMode,
 }) {
   const title =
     selectedCategory !== "Todos"
@@ -53,8 +52,7 @@ export default function ProductGrid({
               product={product}
               storeId={product.storeId}
               storeName={product.storeName}
-              onAdd={presentationMode ? undefined : onAdd}
-              presentationMode={presentationMode}
+              onAdd={onAdd}
             />
           );
         })}

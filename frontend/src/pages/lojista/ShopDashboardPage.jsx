@@ -158,7 +158,7 @@ export default function ShopDashboardPage() {
       type: "cancel-order",
       order,
       title: `Cancelar pedido ${order.id}?`,
-      message: "O status do pedido será atualizado no backend.",
+      message: "O status do pedido será atualizado.",
       confirmLabel: "Cancelar pedido",
     });
   }

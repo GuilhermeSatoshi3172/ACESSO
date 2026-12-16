@@ -5,13 +5,11 @@ import ProductGrid from "../components/products/ProductGrid.jsx";
 import StorefrontHeader from "../components/storefront/StorefrontHeader.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useCart } from "../contexts/CartContext.jsx";
-import { presentationProducts } from "../data/presentationProducts.js";
 import { api } from "../services/api.js";
 import { mapApiProduct } from "../utils/catalog.js";
 import styles from "../styles/Storefront.module.css";
 
 export default function StorefrontPage() {
-  const presentationMode = new URLSearchParams(window.location.search).get("apresentacao") === "1";
   const { user } = useAuth();
   const { addItem, itemCount, error: cartError } = useCart();
   const [products, setProducts] = useState([]);
@@ -23,11 +21,6 @@ export default function StorefrontPage() {
   const toastTimer = useRef(null);
 
   useEffect(() => {
-    if (presentationMode) {
-      setProducts(presentationProducts);
-      setIsLoading(false);
-      return undefined;
-    }
     let active = true;
     api
       .listProducts()
@@ -43,7 +36,7 @@ export default function StorefrontPage() {
     return () => {
       active = false;
     };
-  }, [presentationMode]);
+  }, []);
 
   useEffect(
     () => () => {
@@ -139,11 +132,6 @@ export default function StorefrontPage() {
             </svg>
           </a>
         </div>
-        {presentationMode && (
-          <p role="note">
-            Modo de apresentação: catálogo e valores ilustrativos; nenhuma operação é enviada ao banco.
-          </p>
-        )}
         <CategoryNav
           categories={categories.length > 1 ? categories : []}
           selectedCategory={selectedCategory}
@@ -158,7 +146,6 @@ export default function StorefrontPage() {
           onReset={resetFilters}
           onShowAll={showAllProducts}
           onAdd={user?.id_tipo === 1 ? addProductToCart : undefined}
-          presentationMode={presentationMode}
         />
       </main>
       <MobileNav onToast={showToast} />

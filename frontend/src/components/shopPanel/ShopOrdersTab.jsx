@@ -28,7 +28,7 @@ export default function ShopOrdersTab({
         <div>
           <h2>Pedidos recebidos</h2>
           <p>
-            Pedidos recebidos e atualizados no backend.
+            Pedidos recebidos e atualizados.
           </p>
         </div>
         <span className={styles.identifier}>

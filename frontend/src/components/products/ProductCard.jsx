@@ -1,38 +1,26 @@
 import { Button } from "flowbite-react";
+import { useNavigate } from "react-router";
 import ProductArtwork from "./ProductArtwork.jsx";
 import { formatCurrency } from "../../utils/money.js";
 import styles from "../../styles/Storefront.module.css";
 
-export default function ProductCard({
-  product,
-  storeId,
-  storeName,
-  onAdd,
-  presentationMode,
-}) {
+export default function ProductCard({ product, storeId, storeName, onAdd }) {
+  const navigate = useNavigate();
+
+  function handleClick() {
+    if (!onAdd) {
+      navigate("/login");
+      return;
+    }
+    onAdd(product, storeId);
+  }
+
   return (
     <article className={`${styles.productCard} ${styles.productTheme}`}>
       <div className={styles.productArt}>
         {product.discount && (
           <span className={styles.saleTag}>{product.discount}</span>
         )}
-        <button
-          className={styles.favorite}
-          type="button"
-          disabled
-          aria-label={`Favoritar ${product.name}`}
-          title="Favoritos indisponíveis."
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.6 4.6 0 0 1 8.5-2.4 4.6 4.6 0 0 1 8.5 2.4Z" />
-          </svg>
-        </button>
         {product.artwork && <ProductArtwork product={product} />}
       </div>
       {product.brand && (
@@ -53,15 +41,17 @@ export default function ProductCard({
       <Button
         className={styles.add}
         type="button"
-        disabled={!storeId || !onAdd}
-        onClick={() => onAdd?.(product, storeId)}
-        aria-label={`Adicionar ${product.name} à sacola`}
+        disabled={!!onAdd && !storeId}
+        onClick={handleClick}
+        aria-label={
+          onAdd
+            ? `Adicionar ${product.name} à sacola`
+            : "Entrar para adicionar à sacola"
+        }
         title={
-          presentationMode
-            ? "Produto ilustrativo: indisponível para compra."
-            : storeId && onAdd
+          onAdd
             ? "Adicionar à sacola."
-            : "A sacola requer autenticação de cliente, ainda indisponível."
+            : "Entre na sua conta de cliente para adicionar à sacola."
         }
       >
         <svg
@@ -73,7 +63,7 @@ export default function ProductCard({
         >
           <path d="M12 5v14M5 12h14" />
         </svg>
-        {presentationMode ? "Apresentação" : onAdd ? "Adicionar" : "Login necessário"}
+        {onAdd ? "Adicionar" : "Login necessário"}
       </Button>
     </article>
   );

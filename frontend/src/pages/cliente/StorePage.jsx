@@ -46,7 +46,7 @@ export default function StorePage() {
     return (
       <DemoLayout
         title="Carregando loja"
-        description="Buscando os dados cadastrados no backend."
+        description="Buscando dados cadastrados."
       >
       </DemoLayout>
     );
